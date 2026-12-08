@@ -14,7 +14,7 @@ class UserController
     public function login(): void
     {
         if (estConnecte()) {
-            header('Location: index.php?url=' . (estEmploye() ? 'admin' : 'velos'));
+            header('Location: index.php?url=velos');
             exit;
         }
 
@@ -35,7 +35,7 @@ class UserController
         $repository = new UserRepository();
         $user = $repository->findByLogin($login);
 
-        // Une réservation sans compte ne donne pas de mot de passe.
+        // Un usager qui a réservé sans compte n'a pas de mot de passe : il ne peut pas se connecter.
         // Même message dans tous les cas, pour ne pas dire si l'email existe.
         if ($user === null || $user->getPassword() === null || !password_verify($password, $user->getPassword())) {
             render('users/connexion', 'Connexion', [
@@ -48,7 +48,7 @@ class UserController
         // Nouvel identifiant de session après connexion (contre le vol de session)
         session_regenerate_id(true);
 
-        // Identité et rôle uniquement : jamais le mot de passe en session
+        // Jamais le mot de passe en session. Nom et email servent à pré-remplir la réservation.
         $_SESSION['user_id'] = $user->getUserId();
         $_SESSION['firstname'] = $user->getFirstname();
         $_SESSION['lastname'] = $user->getLastname();
@@ -56,7 +56,13 @@ class UserController
         $_SESSION['role'] = $user->getRole();
 
         $_SESSION['flash'] = "Bonjour {$user->getFirstname()} !";
-        header('Location: index.php?url=' . (estEmploye() ? 'admin' : 'velos'));
+
+        // L'employé va au tableau de bord, l'usager reste sur le site public
+        if (estEmploye()) {
+            header('Location: index.php?url=admin');
+        } else {
+            header('Location: index.php?url=velos');
+        }
         exit;
     }
 
@@ -69,14 +75,11 @@ class UserController
         exit;
     }
 
+    /* ---------- Inscription d'un usager ---------- */
+
     public function register(): void
     {
-        if (estConnecte()) {
-            header('Location: index.php?url=velos');
-            exit;
-        }
-
-        render('users/inscription', 'Créer un compte', ['saisie' => []]);
+        render('users/inscription', 'Créer un compte');
     }
 
     public function storeRegistration(): void
@@ -87,40 +90,32 @@ class UserController
             return;
         }
 
-        if (estConnecte()) {
-            header('Location: index.php?url=velos');
-            exit;
-        }
+        $firstname = trim($_POST['firstname'] ?? '');
+        $lastname = trim($_POST['lastname'] ?? '');
+        $login = trim($_POST['login'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $confirmation = $_POST['password_confirmation'] ?? '';
 
-        if (!verifierCsrf()) {
-            return;
-        }
-
-        $firstname = trim(is_string($_POST['firstname'] ?? null) ? $_POST['firstname'] : '');
-        $lastname = trim(is_string($_POST['lastname'] ?? null) ? $_POST['lastname'] : '');
-        $login = trim(is_string($_POST['login'] ?? null) ? $_POST['login'] : '');
-        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        $confirmation = is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : '';
-        $saisie = compact('firstname', 'lastname', 'login');
         $repository = new UserRepository();
 
         $erreur = null;
         if ($firstname === '' || $lastname === '' || $login === '' || $password === '') {
             $erreur = 'Tous les champs sont obligatoires.';
-        } elseif (strlen($firstname) > 255 || strlen($lastname) > 255 || strlen($login) > 100) {
-            $erreur = 'Le nom et le prénom sont limités à 255 octets, et l\'email à 100 octets.';
         } elseif (!filter_var($login, FILTER_VALIDATE_EMAIL)) {
             $erreur = 'L\'identifiant doit être une adresse email.';
-        } elseif (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
-            $erreur = 'Le mot de passe doit faire entre 8 et 72 octets, sans caractère nul.';
+        } elseif (strlen($password) < 8) {
+            $erreur = 'Le mot de passe doit faire au moins 8 caractères.';
         } elseif ($password !== $confirmation) {
-            $erreur = 'Les mots de passe ne correspondent pas.';
+            $erreur = 'Les deux mots de passe ne correspondent pas.';
         } elseif ($repository->findByLogin($login) !== null) {
             $erreur = 'Cette adresse email est déjà utilisée.';
         }
 
         if ($erreur !== null) {
-            render('users/inscription', 'Créer un compte', compact('erreur', 'saisie'));
+            render('users/inscription', 'Créer un compte', [
+                'erreur' => $erreur,
+                'saisie' => $_POST,
+            ]);
             return;
         }
 
@@ -129,22 +124,12 @@ class UserController
         $user->setLastname($lastname);
         $user->setLogin($login);
         $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
+        // Une inscription publique donne toujours un simple compte usager
         $user->setRole('citizen');
 
-        try {
-            $repository->insert($user);
-        } catch (\PDOException $exception) {
-            if (($exception->errorInfo[1] ?? null) !== 1062) {
-                throw $exception;
-            }
-            render('users/inscription', 'Créer un compte', [
-                'erreur' => 'Cette adresse email est déjà utilisée.',
-                'saisie' => $saisie,
-            ]);
-            return;
-        }
+        $repository->insert($user);
 
-        $_SESSION['flash'] = 'Votre compte a été créé. Vous pouvez maintenant vous connecter.';
+        $_SESSION['flash'] = 'Votre compte a été créé. Vous pouvez vous connecter.';
         header('Location: index.php?url=connexion');
         exit;
     }
@@ -200,7 +185,7 @@ class UserController
         $user->setFirstname($firstname);
         $user->setLastname($lastname);
         $user->setLogin($login);
-        // Chiffrement du mot de passe : la base ne stocke que le hash
+        // Hachage du mot de passe (empreinte à sens unique) : la base ne stocke que le hash
         $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
         $user->setRole($role);
 

@@ -15,7 +15,14 @@
         <input type="password" name="password" id="password" required>
     </div>
 
+    <div class="form__check">
+        <input type="checkbox" id="afficher-mdp">
+        <label for="afficher-mdp">Afficher le mot de passe</label>
+    </div>
+
     <button class="button" type="submit">Se connecter</button>
 </form>
 
 <p>Pas encore de compte ? <a href="?url=inscription">Créer un compte</a></p>
+
+<script src="js/mot-de-passe.js"></script>

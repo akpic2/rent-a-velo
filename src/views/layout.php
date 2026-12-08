@@ -9,7 +9,6 @@ declare(strict_types=1);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rent a Vélo | <?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/mot-de-passe.js" defer></script>
 </head>
 <body>
     <header class="header">

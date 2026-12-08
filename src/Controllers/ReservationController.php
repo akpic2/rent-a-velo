@@ -26,7 +26,19 @@ class ReservationController
             return;
         }
 
-        render('reservations/form', 'Réserver le vélo ' . $bike->getRegistrationNumber(), $this->donneesFormulaire($bike->getBikeId()));
+        // Usager connecté : on pré-remplit ses coordonnées
+        $saisie = [];
+        if (estConnecte() && !estEmploye()) {
+            $saisie = [
+                'firstname' => $_SESSION['firstname'],
+                'lastname' => $_SESSION['lastname'],
+                'login' => $_SESSION['login'],
+            ];
+        }
+
+        render('reservations/form', 'Réserver le vélo ' . $bike->getRegistrationNumber(), $this->donneesFormulaire($bike->getBikeId(), [
+            'saisie' => $saisie,
+        ]));
     }
 
     public function store(): void
@@ -38,10 +50,9 @@ class ReservationController
         }
 
         $bikeId = (int) ($_POST['bike_id'] ?? 0);
-        $usagerConnecte = estConnecte() && ($_SESSION['role'] ?? '') === 'citizen';
-        $firstname = $usagerConnecte ? $_SESSION['firstname'] : trim($_POST['firstname'] ?? '');
-        $lastname = $usagerConnecte ? $_SESSION['lastname'] : trim($_POST['lastname'] ?? '');
-        $login = $usagerConnecte ? $_SESSION['login'] : trim($_POST['login'] ?? '');
+        $firstname = trim($_POST['firstname'] ?? '');
+        $lastname = trim($_POST['lastname'] ?? '');
+        $login = trim($_POST['login'] ?? '');
         $startDate = $_POST['start_date'] ?? '';
         $endDate = $_POST['end_date'] ?? '';
 
@@ -75,28 +86,24 @@ class ReservationController
         if ($erreur !== null) {
             render('reservations/form', 'Réserver le vélo ' . $bike->getRegistrationNumber(), $this->donneesFormulaire($bikeId, [
                 'erreur' => $erreur,
-                'saisie' => array_merge($_POST, compact('firstname', 'lastname', 'login')),
+                'saisie' => $_POST,
             ]));
             return;
         }
 
-        if ($usagerConnecte) {
-            $userId = $_SESSION['user_id'];
-        } else {
-            // Sans connexion, on retrouve l'usager par email ou on le crée sans mot de passe.
-            $userRepository = new UserRepository();
-            $user = $userRepository->findByLogin($login);
+        // On retrouve l'usager par son email (compte existant), ou on le crée sans mot de passe
+        $userRepository = new UserRepository();
+        $user = $userRepository->findByLogin($login);
 
-            if ($user === null) {
-                $user = new User();
-                $user->setFirstname($firstname);
-                $user->setLastname($lastname);
-                $user->setLogin($login);
-                $user->setRole('citizen');
-                $userId = $userRepository->insert($user);
-            } else {
-                $userId = $user->getUserId();
-            }
+        if ($user === null) {
+            $user = new User();
+            $user->setFirstname($firstname);
+            $user->setLastname($lastname);
+            $user->setLogin($login);
+            $user->setRole('citizen');
+            $userId = $userRepository->insert($user);
+        } else {
+            $userId = $user->getUserId();
         }
 
         $reservation = new Reservation();
@@ -126,6 +133,7 @@ class ReservationController
         render('reservations/confirmation', "Réservation n° {$resNum}", ['reservation' => $reservation]);
     }
 
+    // Les réservations de l'usager connecté, avec leur statut
     public function myReservations(): void
     {
         exigerConnexion();
@@ -229,11 +237,7 @@ class ReservationController
         return array_merge([
             'bike' => $bikeRepository->findById($bikeId),
             'periodesPrises' => $reservationRepository->findUpcomingByBike($bikeId),
-            'saisie' => estConnecte() && ($_SESSION['role'] ?? '') === 'citizen' ? [
-                'firstname' => $_SESSION['firstname'],
-                'lastname' => $_SESSION['lastname'],
-                'login' => $_SESSION['login'],
-            ] : [],
+            'saisie' => [],
         ], $autres);
     }
 

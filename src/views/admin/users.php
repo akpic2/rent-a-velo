@@ -61,6 +61,11 @@
         <input type="password" name="password" id="password" minlength="8" required>
     </div>
 
+    <div class="form__check">
+        <input type="checkbox" id="afficher-mdp">
+        <label for="afficher-mdp">Afficher le mot de passe</label>
+    </div>
+
     <?php if (estAdmin()): ?>
         <div class="form__field">
             <label for="role">Rôle</label>
@@ -73,3 +78,5 @@
 
     <button class="button" type="submit">Créer le compte</button>
 </form>
+
+<script src="js/mot-de-passe.js"></script>
