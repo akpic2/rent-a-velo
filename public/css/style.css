@@ -1,334 +1,723 @@
-/* ---------- Variables ---------- */
+/* =========================================================
+   Rent a Vélo — feuille de style
+   Direction artistique : DA.md (variante « site », socle sections 1 à 9)
+   - pas de couleur d'interface : seulement les variables ci-dessous
+   - interface en 11 px capitales, titres en Instrument Serif
+   - pas d'arrondi, d'ombre, de dégradé ni d'icône ; filets de 1 px
+   - tout est numéroté sur deux chiffres (compteurs CSS)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Instrument+Serif&display=swap');
+
+/* ---------- 01. Variables ---------- */
 :root {
-  --color-text: #000;
-  --color-bg: #fff;
-  --color-muted: #666;
-  --color-line: #000;
-  --color-ok: #1a7f37;
-  --color-ko: #b42318;
+  --fond: #f4f4f4;
+  --vue: #eaeaea;
+  --encre: #000;
+  --muet: #8f8f8f;
+  --pale: #c6c6c6;
+  --filet: #e1e1e1;
+  --voile: rgba(244, 244, 244, .94);
 
-  --font: "Courier New", Courier, monospace;
-  --font-size: 0.9rem;
-  --font-size-small: 0.75rem;
-  --font-size-big: 2rem;
+  --sans: 'Inter Tight', 'Neue Montreal', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
 
-  --space-xs: 0.25rem;
-  --space-s: 0.5rem;
-  --space-m: 1rem;
-  --space-l: 2rem;
+  --u: 4px;
+  --gouttiere: 16px;
+  --marge: 32px;
 
-  --border: 1px solid var(--color-line);
-  --width-max: 1100px;
+  --duree: .18s;
+  --duree-lente: .45s;
+  --courbe: cubic-bezier(.2, .7, .2, 1);
+  --courbe-sortie: cubic-bezier(.16, 1, .3, 1);
 }
 
-/* ---------- Base ---------- */
+/* Le thème sombre est l'inverse exact du clair : on ne change que les variables */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #000;
+    --vue: #0e0e0e;
+    --encre: #fff;
+    --muet: #6e6e6e;
+    --pale: #343434;
+    --filet: #1d1d1d;
+    --voile: rgba(0, 0, 0, .95);
+  }
+}
+
+/* ---------- 02. Base ---------- */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html {
+  color-scheme: light dark;
 }
 
 body {
-  margin: 0;
-  font-family: var(--font);
-  font-size: var(--font-size);
-  color: var(--color-text);
-  background: var(--color-bg);
-  line-height: 1.5;
-}
-
-h2,
-h3 {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 11px/1.5 var(--sans);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: -.005em;
+  -webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: inherit;
+::selection {
+  background: var(--encre);
+  color: var(--fond);
 }
 
 img {
-  max-width: 100%;
   display: block;
+  max-width: 100%;
 }
 
-input,
-select,
+a,
 button {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
   font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color var(--duree) var(--courbe), opacity var(--duree) var(--courbe);
 }
 
-/* ---------- Layout ---------- */
+a:hover,
+button:hover {
+  color: var(--muet);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 1px solid var(--encre);
+  outline-offset: 2px;
+}
+
+/* Texte courant : 13 px, bas de casse, 64 caractères max */
+p,
+li,
+small,
+td {
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+p {
+  max-width: 64ch;
+  margin-bottom: 12px;
+}
+
+/* Seul un lien dans un paragraphe est souligné */
+p a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+small {
+  color: var(--muet);
+}
+
+/* Les liens « ← Retour » posés seuls sous un formulaire */
+.main > a:not(.button) {
+  display: inline-block;
+  margin-top: 28px;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--pale);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 03. Barre du haut (40 px) ---------- */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
-  padding: var(--space-m);
-  border-bottom: var(--border);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--u) 28px;
+  min-height: 40px;
+  padding: 8px var(--gouttiere);
+  background: var(--voile);
+  border-bottom: 1px solid var(--filet);
 }
 
 .header__logo {
-  margin: 0;
-  font-size: var(--font-size);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font: 500 11px/1.5 var(--sans);
 }
 
-.header__logo a {
-  text-decoration: none;
-}
-
+/* Navigation numérotée : 01/ NOS VÉLOS  02/ CONNEXION … */
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-s) var(--space-m);
+  gap: var(--u) 20px;
+  counter-reset: nav;
 }
 
 .nav__link {
-  text-transform: uppercase;
-  font-size: var(--font-size-small);
+  counter-increment: nav;
 }
 
+.nav__link::before {
+  content: counter(nav, decimal-leading-zero) '/ ';
+  color: var(--muet);
+}
+
+/* ---------- 04. Page ---------- */
 .main {
-  max-width: var(--width-max);
-  margin: 0 auto;
-  padding: var(--space-m);
-}
-
-.footer {
-  padding: var(--space-m);
-  border-top: var(--border);
-  font-size: var(--font-size-small);
-  color: var(--color-muted);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-m);
-}
-
-.split {
-  display: grid;
-  gap: var(--space-m);
-  margin-bottom: var(--space-l);
-}
-
-.split__img {
-  border: var(--border);
-}
-
-/* ---------- Modules ---------- */
-.title {
-  margin-top: 0;
-}
-
-.card {
-  border: var(--border);
-  padding: var(--space-m);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
-}
-
-.card__img {
-  border: var(--border);
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  flex: 1;
   width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 72px var(--marge);
+  counter-reset: section carte;
 }
 
-.card__title {
+/* Barre d'état (28 px) */
+.footer {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 var(--gouttiere);
+  border-top: 1px solid var(--filet);
+}
+
+.footer p {
   margin: 0;
-}
-
-.button {
-  display: inline-block;
-  padding: var(--space-s) var(--space-m);
-  border: var(--border);
-  background: var(--color-text);
-  color: var(--color-bg);
+  max-width: none;
+  font-size: 11px;
   text-transform: uppercase;
-  text-decoration: none;
-  font-size: var(--font-size-small);
-  cursor: pointer;
+  letter-spacing: -.005em;
+  color: var(--muet);
 }
 
-.button:hover,
-.button:focus-visible {
-  background: var(--color-bg);
-  color: var(--color-text);
+/* ---------- 05. Titres ---------- */
+.title {
+  margin-bottom: 40px;
+  font: 400 44px/.95 var(--serif);
+  letter-spacing: -.01em;
+  text-transform: none;
 }
 
-.button--small {
-  padding: var(--space-xs) var(--space-s);
+/* Intitulés de section numérotés : (01) DÉJÀ RÉSERVÉ */
+h3:not(.card__title) {
+  counter-increment: section;
+  margin: 40px 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--filet);
+  font: 400 11px/1.5 var(--sans);
 }
 
-.button--ghost {
-  background: var(--color-bg);
-  color: var(--color-text);
+h3:not(.card__title)::before {
+  content: '(' counter(section, decimal-leading-zero) ') ';
+  color: var(--muet);
+}
+
+/* ---------- 06. Boutons ---------- */
+/* Bouton plein : l'action principale de l'écran */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  min-width: 240px;
+  margin-bottom: 28px;
+  padding: 12px;
+  background: var(--encre);
+  color: var(--fond);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.button::after {
+  content: '→';
+}
+
+.button:hover {
+  color: var(--fond);
+  opacity: .75;
+}
+
+/* Boutons des lignes de tableau et des cartes : simples boutons texte */
+.button--small,
+.button--ghost,
+.button--danger,
+.card .button {
+  display: inline;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: -.005em;
+}
+
+.button--small::after,
+.button--ghost::after,
+.button--danger::after {
+  content: none;
+}
+
+.button--small:hover,
+.button--ghost:hover,
+.button--danger:hover,
+.card .button:hover {
+  color: var(--muet);
+  opacity: 1;
+}
+
+/* Action secondaire et action destructive : en retrait, en gris */
+.button--ghost,
+.button--danger {
+  color: var(--muet);
 }
 
 .button--ghost:hover,
-.button--ghost:focus-visible {
-  background: var(--color-text);
-  color: var(--color-bg);
+.button--danger:hover {
+  color: var(--encre);
 }
 
-.button--danger {
-  background: var(--color-ko);
-  border-color: var(--color-ko);
-}
-
-.button--danger:hover,
-.button--danger:focus-visible {
-  color: var(--color-ko);
-}
-
-.badge {
-  display: inline-block;
-  margin: 0;
-  padding: 0 var(--space-s);
-  border: var(--border);
-  font-size: var(--font-size-small);
-  text-transform: uppercase;
-}
-
-.badge--ok,
-.badge--accepted {
-  color: var(--color-ok);
-  border-color: var(--color-ok);
-}
-
-.badge--ko,
-.badge--rejected {
-  color: var(--color-ko);
-  border-color: var(--color-ko);
-}
-
+/* ---------- 07. Formulaires ---------- */
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-m);
-  max-width: 30rem;
-  margin-bottom: var(--space-l);
+  gap: 20px;
+  max-width: 360px;
+  margin-bottom: 28px;
 }
 
 .form__field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-s);
+  gap: 8px;
 }
 
-.form__field input,
-.form__field select {
-  padding: var(--space-s);
-  border: var(--border);
-  background: var(--color-bg);
+/* Le champ de recherche du tableau de bord, hors formulaire */
+.main > .form__field {
+  max-width: 360px;
+  margin-bottom: 12px;
 }
 
+label {
+  color: var(--muet);
+}
+
+input,
+select {
+  width: 100%;
+  padding: 8px 0;
+  background: none;
+  color: var(--encre);
+  border: 0;
+  border-bottom: 1px solid var(--pale);
+  font: 400 13px/1.5 var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  appearance: none;
+  transition: border-color var(--duree) var(--courbe);
+}
+
+input:hover,
+select:hover,
+input:focus,
+select:focus {
+  border-bottom-color: var(--encre);
+  outline: none;
+}
+
+input::placeholder {
+  color: var(--pale);
+}
+
+input[readonly] {
+  color: var(--muet);
+  border-bottom-style: none;
+}
+
+input[type='date'] {
+  min-height: 37px;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: .5;
+}
+
+/* Menu déroulant : souligné comme les autres champs */
+select {
+  cursor: pointer;
+}
+
+select option {
+  background: var(--fond);
+  color: var(--encre);
+}
+
+/* Envoi de fichier : bouton contour */
+input[type='file'] {
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  color: var(--muet);
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 12px;
+  background: none;
+  color: var(--encre);
+  border: 1px solid var(--encre);
+  font: 400 11px/1.5 var(--sans);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity var(--duree) var(--courbe);
+}
+
+input[type='file']::file-selector-button:hover {
+  opacity: .6;
+}
+
+/* Case à cocher : un carré de 11 px, plein quand il est coché */
 .form__check {
   display: flex;
   align-items: center;
-  gap: var(--space-s);
+  gap: 8px;
+}
+
+.form__check label {
+  color: var(--encre);
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 1px solid var(--encre);
+  cursor: pointer;
+}
+
+input[type='checkbox']:checked {
+  background: var(--encre);
 }
 
 .form .button {
-  align-self: flex-start;
+  width: 100%;
+  margin: 8px 0 0;
 }
 
+/* ---------- 08. Catalogue des vélos ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 40px var(--gouttiere);
+  margin-top: 40px;
+}
+
+.card {
+  counter-increment: carte;
+  display: flex;
+  flex-direction: column;
+}
+
+.card::before {
+  content: counter(carte, decimal-leading-zero) '/';
+  order: -1;
+  margin-bottom: 8px;
+  color: var(--muet);
+}
+
+/* L'image est le seul aplat de l'écran : posée sur « vue », entière */
+.card__img,
+.split__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--vue);
+}
+
+.card__img {
+  padding: 28px 20px 12px;
+  margin-bottom: 12px;
+}
+
+.card__title {
+  margin-bottom: 8px;
+  font: 400 28px/.95 var(--serif);
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+
+.card .button {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.card .button::after {
+  content: ' →';
+}
+
+/* ---------- 09. État : disponible / en attente / refusé ---------- */
+/* Pas de couleur : actif = encre avec un carré plein, inactif = gris */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  max-width: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: -.005em;
+  color: var(--muet);
+}
+
+.badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+}
+
+.badge--ok,
+.badge--accepted {
+  color: var(--encre);
+}
+
+.badge--ok::before,
+.badge--accepted::before {
+  background: currentColor;
+}
+
+.badge--ko,
+.badge--rejected {
+  text-decoration: line-through;
+}
+
+/* ---------- 10. Page de réservation ---------- */
+.split {
+  display: grid;
+  gap: 28px;
+  margin-bottom: 40px;
+}
+
+.split__img {
+  padding: 64px 40px 20px;
+}
+
+.split h3 {
+  margin-top: 0;
+}
+
+.split ul {
+  list-style: none;
+}
+
+.split li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--filet);
+}
+
+/* ---------- 11. Tableaux ---------- */
 .table-wrap {
   overflow-x: auto;
-  margin: var(--space-m) 0 var(--space-l);
+  margin: 28px 0 40px;
 }
 
 .table {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
-  min-width: 40rem;
-}
-
-.table th,
-.table td {
-  padding: var(--space-s);
-  border-bottom: var(--border);
-  text-align: left;
-  vertical-align: top;
 }
 
 .table th {
-  text-transform: uppercase;
-  font-size: var(--font-size-small);
+  padding: 0 12px 8px 0;
+  border-bottom: 1px solid var(--encre);
+  color: var(--muet);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--filet);
+  vertical-align: top;
+  transition: color var(--duree) var(--courbe), opacity var(--duree) var(--courbe);
+}
+
+.table td small {
+  display: block;
+}
+
+/* Au survol, toutes les lignes passent en pâle sauf celle visée */
+.table tbody:hover tr:not(:hover) td {
+  color: var(--pale);
+}
+
+.table tbody:hover tr:not(:hover) td img {
+  opacity: .4;
 }
 
 .table__img {
-  width: 4rem;
-  border: var(--border);
+  width: 64px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  padding: 4px;
+  background: var(--vue);
 }
 
-.table__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+.form .table__img {
+  width: 120px;
 }
 
+.table__actions,
+.table td:last-child {
+  white-space: nowrap;
+}
+
+.table td form {
+  display: inline;
+}
+
+.table td form + form,
+.table td a + form {
+  margin-left: 16px;
+}
+
+/* ---------- 12. Numéro de réservation ---------- */
 .ticket {
-  border: var(--border);
-  padding: var(--space-m);
-  margin-bottom: var(--space-m);
-  max-width: 30rem;
+  max-width: 64ch;
+  margin-bottom: 28px;
+  padding: 20px 0;
+  border-top: 1px solid var(--encre);
+  border-bottom: 1px solid var(--filet);
 }
 
 .ticket__label {
-  margin: 0;
+  margin-bottom: 8px;
+  font-size: 11px;
   text-transform: uppercase;
-  font-size: var(--font-size-small);
+  letter-spacing: -.005em;
+  color: var(--muet);
 }
 
 .ticket__num {
-  margin: var(--space-s) 0;
-  font-size: var(--font-size-big);
-  font-weight: bold;
+  margin-bottom: 12px;
+  font: 400 66px/.95 var(--serif);
+  letter-spacing: -.01em;
 }
 
+/* ---------- 13. Messages ---------- */
 .hint {
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: -.005em;
+  color: var(--muet);
 }
 
-/* ---------- États ---------- */
-.flash {
-  padding: var(--space-s) var(--space-m);
-  border: var(--border);
-}
-
+.flash,
 .error {
-  padding: var(--space-s) var(--space-m);
-  border: 1px solid var(--color-ko);
-  color: var(--color-ko);
+  max-width: 64ch;
+  margin-bottom: 28px;
+  padding: 12px 0;
+  border-top: 1px solid var(--encre);
+  border-bottom: 1px solid var(--filet);
 }
 
-/* ---------- Tablette ---------- */
-@media (min-width: 600px) {
+.flash::before,
+.error::before {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: -.005em;
+  color: var(--muet);
+}
+
+.flash::before {
+  content: 'Message';
+}
+
+.error::before {
+  content: 'Erreur';
+}
+
+/* ---------- 14. Responsive ---------- */
+@media (min-width: 641px) {
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 981px) {
+  .header {
+    flex-wrap: nowrap;
   }
 
   .split {
     grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* ---------- Ordinateur ---------- */
-@media (min-width: 900px) {
-  .header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+    align-items: start;
   }
 
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 40px var(--gouttiere);
+  }
+
+  .button {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .card .button,
+  .button--small,
+  .button--ghost,
+  .button--danger {
+    width: auto;
+  }
+}
+
+/* ---------- 15. Accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
